@@ -451,19 +451,19 @@ export function SearchForm({ mode, initial }: SearchFormProps) {
             <IataChipInput
               id="origins"
               label="Aeropuerto(s) de origen"
-              helper="Escribe código IATA de 3 letras y pulsa Enter."
+              helper="Busca por ciudad, país o código IATA (ej. Asturias, España, MAD)."
               values={origins}
               onChange={setOrigins}
-              placeholder="Ej. MAD, OVD"
+              placeholder="Ej. Asturias, Madrid o MAD"
               suggestions={ORIGIN_SUGGESTIONS}
             />
             <IataChipInput
               id="destinations"
               label="Aeropuerto(s) de destino"
-              helper="Puedes añadir varios destinos alternativos."
+              helper="Busca por país, ciudad o IATA. Puedes añadir varios destinos."
               values={destinations}
               onChange={setDestinations}
-              placeholder="Ej. PEK, CGN"
+              placeholder="Ej. El Salvador, Alemania, PEK"
               suggestions={DEST_SUGGESTIONS}
             />
           </div>
@@ -776,10 +776,10 @@ export function SearchForm({ mode, initial }: SearchFormProps) {
               <IataChipInput
                 id="hub-airports"
                 label="Aeropuerto(s) intermedio(s) Hub"
-                helper="Dónde haces la parada voluntaria."
+                helper="Dónde haces la parada voluntaria (ciudad, país o IATA)."
                 values={hubAirports}
                 onChange={setHubAirports}
-                placeholder="Ej. ALC"
+                placeholder="Ej. Alicante, Londres o ALC"
                 suggestions={HUB_SUGGESTIONS}
               />
 

@@ -1,6 +1,6 @@
 # ESTADO.md — Cazador Personal de Vuelos Baratos
 
-Última actualización: 2026-12-13 · **Fase 5 completada y verificada (listo para push y despliegue con "Buscar ahora" + PWA)**
+Última actualización: 2026-12-13 · **Selector inteligente de aeropuertos (autocompletado estático global + nombres de ciudad en tarjetas) completado y verificado**
 
 ---
 
@@ -38,11 +38,31 @@
    - `npm run build` → `0` errores (todas las rutas, iconos estáticos, manifest y middleware compilados).
    - Comprobación real en navegador sobre `http://localhost:3004` en escritorio (`1280×800`) y móvil (`390×844`): 0 errores de consola, 0 desbordamiento horizontal, login OK, dark/light toggle OK, gráfica interactiva OK, aviso `GITHUB_PAT` OK, `/manifest.webmanifest` y `/icons/icon-192.png` HTTP 200.
 
+### Mejora — Selector de aeropuertos con autocompletado global sin APIs externas (completada y verificada)
+1. **Catálogo estático global (`src/data/airports.ts`):**
+   - 670 aeropuertos comerciales únicos sin duplicados (toda la red de España, Europa completa —Alemania, Italia, Reino Unido, Portugal, Francia, nórdicos, centro y este—, Latinoamérica y Centroamérica —incluyendo El Salvador `SAL`, Costa Rica `SJO`/`LIR`, Guatemala `GUA`, México, Colombia, etc.—, Norteamérica y hubs principales de Asia, Oriente Medio, África y Oceanía).
+   - Cada entrada incluye `iata`, `city` (en español), `airport`, `country` (en español), `aliases` opcionales (ej. `"Oviedo"/"Gijón"` para `OVD`, `"Pekín"/"Beijing"` para `PEK`, `"Colonia"/"Cologne"` para `CGN`, `"Comalapa"/"SLV"` para `SAL`) y marca `major` para priorización.
+   - Motor local `searchAirports` insensible a tildes y mayúsculas, con detección automática de país y lista `countryMajorCodes`, más búsqueda O(1) (`AIRPORT_BY_IATA`, `getAirport`, `getAirportCityLabel`).
+2. **Autocompletado instantáneo en `src/components/IataChipInput.tsx`:**
+   - Activado automáticamente para entradas de aeropuertos (`maxLength === 3`), manteniendo intacto el modo de aerolíneas (`maxLength === 2`).
+   - Navegable por teclado (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`, `Backspace`) y táctil en móvil, adaptado al tema oscuro/claro.
+   - Al buscar un país (ej. `"Alemania"`, `"España"`), muestra cabecera con total de aeropuertos, formato **`CGN`** `Colonia / Bonn (Alemania)` y botón rápido `"Añadir principales"` para añadir en 1 clic los principales del país.
+   - Si se teclea un código IATA de 3 letras fuera del catálogo (ej. `QWE` o `SLV`), permite añadirlo manualmente mostrando el aviso `"Código personalizado (verifica que el IATA sea correcto)"` tanto en el desplegable como bajo el campo y en el chip en tono ámbar.
+   - Los chips seleccionados muestran el código IATA junto al nombre real de la ciudad (ej. `SAL San Salvador`, `OVD Asturias`, `CGN Colonia / Bonn`).
+3. **Nombres de ciudad en tarjetas de embarque (`RouteLine.tsx` y `DealCard.tsx`):**
+   - `RouteLine.tsx` resuelve y muestra automáticamente el nombre real de la ciudad bajo cada código IATA (con compactación segura `+N` para rutas con muchos aeropuertos).
+   - `DealCard.tsx` muestra también el trayecto con nombres de ciudad (`Asturias → Alicante`) en el desglose de tramos.
+4. **Verificación completada:**
+   - `npx tsc --noEmit` → `0` errores.
+   - `npm run build` → `0` errores (First Load JS ~139–143 kB).
+   - Comprobación en navegador sobre `http://localhost:3004` buscando `"El Salvador"` (`SAL`), `"Alemania"` (25 aeropuertos, `CGN Colonia / Bonn`, botón `"Añadir principales"`), `"Asturias"` (`OVD`), `"SLV"` (sugiere `SAL` + opción manual con aviso) y `"QWE"` (aviso personalizado), verificando modo oscuro/claro, tarjetas del dashboard/detalle y vista móvil (`390×844`) con 0 errores de consola y 0 desbordamiento horizontal.
+
 ---
 
 ## 2. Archivos creados/modificados en Fase 5 y decisiones técnicas
 
 ### Nuevos archivos
+- `src/data/airports.ts` — Catálogo estático global (670 aeropuertos únicos en español + aliases) con búsqueda instantánea sin tildes/mayúsculas, detección de país y resolución `IATA → ciudad`.
 - `src/lib/github.ts` — Cliente REST de GitHub (`workflow_dispatch` con `return_run_details: true`, `X-GitHub-Api-Version: 2026-03-10` y consulta de runs).
 - `src/lib/scan-handler.ts` — Manejador común para los endpoints `/api/scan` y `/api/searches/[id]/scan` con comprobación `isSameOrigin` y errores claros.
 - `src/app/api/scan/route.ts` — `POST /api/scan`.
@@ -59,7 +79,8 @@
 ### Archivos actualizados
 - `src/app/globals.css`, `src/app/layout.tsx`, `src/middleware.ts` — Tema oscuro por defecto, utilidades visuales (`.glass`, `.glow-border`, `.route-dash`, `.shimmer`), fuentes Geist, metadatos PWA y acceso libre a manifest/iconos.
 - `src/lib/format.ts` — `resolveRunStatus` y utilidades de formato para tramos/horas/deep links.
-- `src/components/Navbar.tsx`, `src/components/DashboardClient.tsx`, `src/components/SearchDetailClient.tsx`, `src/components/PriceHistoryChart.tsx`, `src/app/login/page.tsx`, `src/app/page.tsx`, `src/app/searches/[id]/page.tsx`, `src/app/searches/new/page.tsx`, `src/app/searches/[id]/edit/page.tsx`, `src/components/SearchForm.tsx`.
+- `src/components/IataChipInput.tsx`, `src/components/RouteLine.tsx`, `src/components/DealCard.tsx`, `src/components/SearchForm.tsx` — Selector de aeropuertos con autocompletado por país/ciudad/IATA, botón rápido "Añadir principales", aviso de código personalizado y nombres de ciudad en chips y tarjetas de embarque.
+- `src/components/Navbar.tsx`, `src/components/DashboardClient.tsx`, `src/components/SearchDetailClient.tsx`, `src/components/PriceHistoryChart.tsx`, `src/app/login/page.tsx`, `src/app/page.tsx`, `src/app/searches/[id]/page.tsx`, `src/app/searches/new/page.tsx`, `src/app/searches/[id]/edit/page.tsx`.
 - `.env.example` — Añadidas `GITHUB_PAT`, `GITHUB_REPO_OWNER`, `GITHUB_REPO_NAME`.
 
 ---

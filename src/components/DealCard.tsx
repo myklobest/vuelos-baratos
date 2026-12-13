@@ -16,6 +16,7 @@ import {
   parseDeepLinkLabel,
 } from "@/lib/format";
 import { RouteLine } from "@/components/RouteLine";
+import { getAirportCityLabel } from "@/data/airports";
 
 const MEDALS: Record<
   string,
@@ -181,6 +182,10 @@ export function DealCard({ deal, paxCount, index }: DealCardProps) {
           {legs.map((leg, i) => {
             const dep = formatTime(leg.departure);
             const arr = formatTime(leg.arrival);
+            const originCity = getAirportCityLabel(leg.origin);
+            const destCity = getAirportCityLabel(leg.destination);
+            const citiesRoute =
+              originCity && destCity ? `${originCity} → ${destCity}` : null;
             const meta = [
               `${formatWeekday(leg.date)} ${formatDayMonth(leg.date)}`,
               leg.airlines && leg.airlines.length > 0 ? leg.airlines.join(" / ") : null,
@@ -207,6 +212,11 @@ export function DealCard({ deal, paxCount, index }: DealCardProps) {
                       </span>
                     )}
                   </div>
+                  {citiesRoute && (
+                    <p className="truncate text-[11px] font-medium text-slate-600">
+                      {citiesRoute}
+                    </p>
+                  )}
                   <p className="truncate text-[11px] text-slate-500">{meta}</p>
                 </div>
                 {leg.price != null && (
