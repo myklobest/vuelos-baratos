@@ -2,7 +2,8 @@
 
 import { Suspense, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Lock, Plane } from "lucide-react";
+import { ArrowRight, Lock, Plane } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 function LoginForm() {
   const router = useRouter();
@@ -41,11 +42,21 @@ function LoginForm() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200/80 bg-white p-7 shadow-sm">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-xs">
-            <Plane className="h-6 w-6" />
+    <main className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-12">
+      <div className="fixed top-4 right-4 z-10 pt-[env(safe-area-inset-top)]">
+        <ThemeToggle />
+      </div>
+
+      <div className="glass glow-border animate-fade-up relative w-full max-w-sm overflow-hidden rounded-3xl p-7 sm:p-8">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-24 -right-20 h-48 w-48 rounded-full bg-sky-400/15 blur-3xl"
+        />
+
+        <div className="relative mb-6 flex flex-col items-center text-center">
+          <div className="relative mb-3.5 flex h-13 w-13 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-950 via-[#0b1221] to-emerald-950 text-snow shadow-xl shadow-sky-500/15 ring-1 ring-white/10">
+            <span className="absolute -top-2.5 -right-2.5 h-7 w-7 rounded-full bg-sky-400/60 blur-md" />
+            <Plane className="relative h-6 w-6" />
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900">
             Cazador de Vuelos
@@ -55,11 +66,11 @@ function LoginForm() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="relative space-y-4">
           <div>
             <label
               htmlFor="password"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-600 uppercase"
             >
               Contraseña
             </label>
@@ -75,7 +86,7 @@ function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Introduce tu clave de acceso"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pr-3.5 pl-10 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:bg-white focus:ring-2 focus:ring-slate-900/10"
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3 pr-3.5 pl-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
               />
             </div>
           </div>
@@ -92,9 +103,10 @@ function LoginForm() {
           <button
             type="submit"
             disabled={loading || password.length === 0}
-            className="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-500 px-4 text-sm font-semibold text-snow shadow-lg shadow-indigo-500/25 transition hover:shadow-indigo-500/40 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? "Verificando..." : "Entrar"}
+            {loading ? "Verificando…" : "Entrar"}
+            {!loading && <ArrowRight className="h-4 w-4" />}
           </button>
         </form>
       </div>
@@ -104,7 +116,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+    <Suspense fallback={<div className="min-h-dvh" />}>
       <LoginForm />
     </Suspense>
   );

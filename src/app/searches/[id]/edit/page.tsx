@@ -29,7 +29,7 @@ export default async function EditSearchPage(props: {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen">
       <Navbar />
       <main>
         <SearchForm mode="edit" initial={data as SearchRow} />
